@@ -1,0 +1,19 @@
+<?php
+/** Kurage AI 問診カルテ の設定。この名前のまま kmonshin_config.php として kmonshin.php と同じ場所に置く。 */
+define('KM_ORG_NAME', 'くらげクリニック');          // 画面の上に出す医院・治療院の名前
+define('KM_ADMIN_PASS', 'ここに長い合言葉');          // 院内の画面の合言葉（必ず変える）
+define('KM_FORMS', array('naika'));                 // 使う問診票。整体・鍼灸なら array('seitai')、両方なら array('naika', 'seitai')
+define('KM_SEJUTSU', false);                        // 整体院・鍼灸院でお客様の台帳と施術の記録を使うなら true
+
+// AI の口（OpenAI 互換）。院内のパソコンで Ollama を動かすなら、そのパソコンの IP にする
+define('KM_API_BASE', 'http://127.0.0.1:11434/v1');
+define('KM_API_KEY', '');                           // Ollama なら空のまま
+define('KM_MODEL', 'gemma4:12b-it-qat');
+
+// ORCA（日医標準レセプトソフト）。使わないなら空のまま
+define('KM_ORCA_URL', '');                          // 例 https://（WebORCA の場所）/api
+define('KM_ORCA_USER', '');
+define('KM_ORCA_PASS', '');
+
+define('KM_KEEP_DAYS', 0);                          // 問診を残す日数（0 ならずっと。施術の記録に入れた問診は消さない）
+define('KM_API_TOKEN', '');                         // AI（MCP）の窓口の合言葉。使うときだけ長いものを書く

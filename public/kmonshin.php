@@ -233,7 +233,7 @@ function km_make_draft(array $row): string
     $n = (int)$db->query("SELECT COUNT(*) FROM ai_log WHERE at >= '" . date('Y-m-d') . "'")->fetchColumn();
     if ($n >= (KM_DEMO ? 20 : (int)KM_AI_PER_DAY)) return '今日 AI で下書きを作れる回数を使い切りました。';
     $a = json_decode((string)$row['answers'], true) ?: array();
-    $lines = array(); foreach (km_answer_lines($form, $a) as $l) $lines[] = '- ' . $l[0] . ': ' . $l[1];
+    $lines = array(); foreach (km_answer_lines($form, array_diff_key($a, array('birth' => 1))) as $l) $lines[] = '- ' . $l[0] . ': ' . $l[1]; // 生年月日は送らず、年齢だけ下で足す
     if (($age = km_age((string)($a['birth'] ?? ''))) !== '') $lines[] = '- 年齢: ' . $age . '歳';
     $user = "問診票（{$form['title']}）の答え:\n" . implode("\n", $lines);
     $t0 = microtime(true);

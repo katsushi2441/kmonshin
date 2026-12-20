@@ -443,7 +443,7 @@ function km_page_view(): void
             elseif ($act === 'orca') {
                 [$info, $e] = km_orca_patient(trim((string)($_POST['orca_id'] ?? '')));
                 if ($e !== '') $err = $e; else { km_db()->prepare('UPDATE intakes SET orca_id = ?, orca_info = ? WHERE id = ?')->execute(array($info['id'], json_encode($info, JSON_UNESCAPED_UNICODE), $id)); $msg = 'ORCA の患者の情報を読みました。問診のお名前と同じ方か確かめてください。'; }
-            } elseif ($act === 'to_customer' && KM_SEJUTSU) { $cid = km_intake_to_visit($row); header('Location: ' . km_u('customer', array('id' => $cid, 'added' => 1))); return; }
+            } elseif ($act === 'to_customer' && KM_SEJUTSU && $row['form'] === 'seitai') { $cid = km_intake_to_visit($row); header('Location: ' . km_u('customer', array('id' => $cid, 'added' => 1))); return; }
             $row = km_intake($id);
         }
     }
@@ -476,7 +476,7 @@ function km_page_view(): void
            . '<div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint"><button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById(\'draft\').value).then(function(){alert(\'コピーしました\')})">コピーする</button>'
            . '<button class="btn ghost">保存する</button><label class="mut" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" name="done" value="1"' . ($row['status'] === 'done' ? ' checked' : '') . '>済みにする</label></div></form>'
            . '<form method="post" action="' . h(km_u('view', array('id' => $id))) . '" class="noprint" style="margin-top:10px">' . km_csrf() . '<input type="hidden" name="act" value="draft"><button class="btn sm gray" onclick="return confirm(\'下書きを作り直します。いまの下書きは上書きされます。\')">AI で作り直す</button></form>';
-        if (KM_SEJUTSU) echo '<form method="post" action="' . h(km_u('view', array('id' => $id))) . '" class="noprint" style="margin-top:10px">' . km_csrf() . '<input type="hidden" name="act" value="to_customer"><button class="btn sm">' . ($row['customer_id'] ? 'このお客様の施術の記録を開く' : '施術の記録に入れる（お客様の台帳に足す）') . '</button></form>';
+        if (KM_SEJUTSU && $row['form'] === 'seitai') echo '<form method="post" action="' . h(km_u('view', array('id' => $id))) . '" class="noprint" style="margin-top:10px">' . km_csrf() . '<input type="hidden" name="act" value="to_customer"><button class="btn sm">' . ($row['customer_id'] ? 'このお客様の施術の記録を開く' : '施術の記録に入れる（お客様の台帳に足す）') . '</button></form>';
     }
     echo '</div>';
     km_foot();

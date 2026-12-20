@@ -1,7 +1,7 @@
 <?php
 // デモのトップ：Kurage AI 問診カルテ の説明。問診と院内の画面は kmonshin.php
 $url = 'https://proto.exbridge.jp/kmonshin/';
-$store = 'https://kappstore.exbridge.jp/';
+$store = 'https://kappstore.exbridge.jp/app.php?id=8a3d46a915b809f3';
 $book = 'https://www.exdirect.net/mind/dicom-denshi-karte';
 $title = 'AI問診システム｜スマホの問診を院内のAIがカルテの下書きに（Kurage AI 問診カルテ）';
 $desc = '患者さんがスマホで問診に答えると、院内で動く AI が、カルテに貼れる下書き（SOAP の形）にまとめるシステムのデモです。病名や治療の提案は書かず、A と P は医師が書きます。ORCA の患者番号での照合、整体院・鍼灸院の施術の記録にも対応します。';

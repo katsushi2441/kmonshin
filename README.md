@@ -4,6 +4,7 @@
 診療所の一般外来と、整体院・鍼灸院で使う。
 
 - デモ: https://proto.exbridge.jp/kmonshin/
+- 導入版（説明書つき・導入の相談）: https://kappstore.exbridge.jp/app.php?id=8a3d46a915b809f3
 - 置き方: [docs/01_setup.md](docs/01_setup.md)
 - AI（Claude など）から読む: [docs/02_ai_mcp.md](docs/02_ai_mcp.md)
 - MIT License / 株式会社エクスブリッジ

@@ -199,7 +199,7 @@ function km_ai_system(string $form): string
     return "あなたは{$who}で、患者さんが書いた問診票を、" . km_staff_word($form) . "が読みやすい形に整理する係です。\n"
         . "決まり:\n"
         . "- 問診票に書かれていることだけを使う。書かれていないことを足さない。\n"
-        . "- 病名、病名の候補、原因の推測、重い・軽いの判断、治療・施術・薬・検査の提案は、決して書かない。「〜の疑い」「〜の可能性」「〜と考えられる」も書かない。\n"
+        . "- 病名、病名の候補、原因の推測、重い・軽いの判断、緊急かどうかの判断、治療・施術・薬・検査の提案は、決して書かない。「〜の疑い」「〜の可能性」「〜と考えられる」も書かない。\n"
         . "- まとめは、カルテの S（主観）に貼る文として、である調・体言止めで3〜6文。患者さんの言葉の意味を変えない。\n"
         . "- 確認したい点は、問診票で答えが空いている・あいまいな・答えどうしが食い違う点を、患者さんに聞く質問の形で最大5つ。\n"
         . "- 出力は JSON だけ。形は {\"s\":\"まとめ\",\"check\":[\"質問\",...]}";
@@ -256,7 +256,7 @@ function km_make_draft(array $row): string
         . "A）（{$w}が記入）\n"
         . "P）（{$w}が記入）";
     if ($check) $draft .= "\n\n確認したい点:\n・" . implode("\n・", $check);
-    $warn = km_guess_words($s);
+    $warn = km_guess_words($s . "\n" . implode("\n", $check)); // 確認したい点の文も見る
     $db->prepare('UPDATE intakes SET draft = ?, draft_at = ?, draft_warn = ?, status = CASE WHEN status = \'new\' THEN \'draft\' ELSE status END WHERE id = ?')
        ->execute(array($draft, km_now(), $warn ? implode('・', $warn) : null, (int)$row['id']));
     return '';
@@ -335,12 +335,14 @@ function km_foot(): void
 }
 function km_csrf(): string { if (empty($_SESSION['km_csrf'])) $_SESSION['km_csrf'] = bin2hex(random_bytes(16)); return '<input type="hidden" name="csrf" value="' . h($_SESSION['km_csrf']) . '">'; }
 function km_csrf_ok(): bool { return isset($_SESSION['km_csrf'], $_POST['csrf']) && hash_equals((string)$_SESSION['km_csrf'], (string)$_POST['csrf']); }
-function km_is_staff(): bool { return KM_DEMO || !empty($_SESSION['km_staff']); }
+// ログインの印は、置いたフォルダと合言葉から作る（同じホストに複数置いても混ざらない・合言葉を変えると入り直し）
+function km_fp(): string { return hash('sha256', __DIR__ . "\0" . (string)KM_ADMIN_PASS); }
+function km_is_staff(): bool { return KM_DEMO || (KM_ADMIN_PASS !== '' && isset($_SESSION['km_staff']) && hash_equals(km_fp(), (string)$_SESSION['km_staff'])); }
 function km_post(): bool { return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'; }
 function km_status_tag(string $s): string { $t = array('new' => '未対応', 'draft' => '下書きあり', 'done' => '済み')[$s] ?? $s; return '<span class="tag ' . h($s) . '">' . h($t) . '</span>'; }
 
 /* ================= 入口 ================= */
-session_name('kmonshin'); session_start();
+session_name('kmonshin_' . substr(hash('sha256', __DIR__), 0, 12)); session_start();
 $p = (string)($_GET['p'] ?? '');
 if (($_GET['api'] ?? '') === 'mcp') { km_api_mcp(); exit; }
 $staff_pages = array('list', 'view', 'qr', 'customers', 'customer');
@@ -502,7 +504,7 @@ function km_page_login(string $back): void
         elseif (!km_csrf_ok()) $err = '画面を開き直してから、もう一度入れてください。';
         else {
             usleep(400000);
-            if (hash_equals((string)KM_ADMIN_PASS, (string)($_POST['pass'] ?? ''))) { session_regenerate_id(true); $_SESSION['km_staff'] = 1; header('Location: ' . km_u($back ?: 'list')); exit; }
+            if (hash_equals((string)KM_ADMIN_PASS, (string)($_POST['pass'] ?? ''))) { session_regenerate_id(true); $_SESSION['km_staff'] = km_fp(); header('Location: ' . km_u($back ?: 'list')); exit; }
             $err = '合言葉が違います。';
         }
     }
